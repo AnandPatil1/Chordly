@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+### Chordly
+
+A music library app built with Next.js, Supabase, Tailwind CSS, and Stripe. Chordly provides authentication, a personal library, and sleek UI to explore and manage song tracks.
+
+## Tech Stack
+- **Framework**: Next.js 15 (App Router)
+- **UI**: React 19, Tailwind CSS 4, Radix UI Dialog
+- **Auth & Data**: Supabase (+ auth helpers)
+- **State**: Zustand
+- **Payments**: Stripe
+- **Tooling**: TypeScript, ESLint
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+- Node.js 18.17+ (recommended: 20+)
+- npm (comes with Node)
+- Supabase project (URL + anon/public key)
+- Stripe account (for payments, optional during local dev)
 
+### 1) Install dependencies
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2) Configure environment variables
+Create a `.env.local` file in the project root with:
+```bash
+# Supabase (required)
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+# Stripe (optional locally; required for payments)
+STRIPE_SECRET_KEY=sk_test_...
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Notes:
+- Keys should correspond to your Supabase project.
+- If not using payments yet, you can omit the Stripe variables locally.
 
-## Learn More
+### 3) Run the app
+```bash
+npm run dev
+```
+Visit `http://localhost:3000`.
 
-To learn more about Next.js, take a look at the following resources:
+## Available Scripts
+- `npm run dev`: Start the development server
+- `npm run build`: Create a production build
+- `npm run start`: Run the production server
+- `npm run lint`: Run ESLint
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
+```text
+app/
+  (site)/
+    page.tsx           # Landing/home
+  layout.tsx          # Root layout
+  globals.css         # Global styles
+components/           # Reusable UI components (Header, Sidebar, Modals, etc.)
+hooks/                # Custom React hooks (auth modal, user)
+providers/            # Context and provider setup (Supabase, Modal, Toaster, User)
+public/               # Static assets
+types.ts, database.types.ts
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Key components and providers:
+- `providers/SupabaseProvider.tsx`: Supabase client and session context
+- `providers/UserProvider.tsx`: User/session hydration
+- `providers/ModalProvider.tsx`: Centralized modal handling (e.g., `AuthModal`)
+- `components/AuthModal.tsx`: Sign in/sign up via Supabase
+- `components/Sidebar.tsx`, `components/Header.tsx`: App chrome
 
-## Deploy on Vercel
+## Supabase Setup (Quick Guide)
+1. Create a project at `https://supabase.com`.
+2. Copy your Project URL and anon key into `.env.local`.
+3. Enable Email/Password auth (or providers you want) in Authentication settings.
+4. If you have tables or RLS policies, apply them via the Supabase SQL editor as needed.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Stripe Setup (Optional)
+1. Create a Stripe account and get test keys.
+2. Put keys in `.env.local`.
+3. If you later add webhooks, configure a webhook endpoint and run the Stripe CLI in dev.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Styling
+- Tailwind CSS v4 is used for utility-first styling.
+- Global styles live in `app/globals.css`.
+
+## Linting & Type Safety
+- ESLint is configured via `eslint.config.mjs`.
+- TypeScript types live alongside code; shared types in `types.ts` and `database.types.ts`.
+
+## Deployment
+- Recommended: Vercel.
+  - Set the same environment variables in your Vercel project settings.
+  - After deploying, verify Supabase auth callbacks and any Stripe webhooks if used.
